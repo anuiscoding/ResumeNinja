@@ -1,14 +1,14 @@
 const { GoogleGenAI } = require("@google/genai")
-const { z } = require("zod")
+const { z, json } = require("zod")
 const { zodToJsonSchema } = require("zod-to-json-schema")
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
 
-
+//
 const interviewReportSchema = z.object({
-        matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
+    matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
     technicalQuestions: z.array(z.object({
         question: z.string().describe("The technical question can be asked in the interview"),
         intention: z.string().describe("The intention of interviewer behind asking this question"),
@@ -32,6 +32,30 @@ const interviewReportSchema = z.object({
 })
 
 
-async function generateInterviewReport({Resume, selfDescription,jobDescription}){
+async function generateInterviewReport({resume, selfDescription, jobDescription}){
+
+
+    const prompt = `Generate an interview report for a candidate with the following details:
+                        Resume: ${resume}
+                        Self Description: ${selfDescription}
+                        Job Description: ${jobDescription}`
+                        
+    // const schema = zodToJsonSchema(interviewReportSchema);
+    // console.dir(schema, { depth: null });
+
+    const response = await ai.models.generateContent({
+        model: "gemini-3-flash-preview",
+        contents: prompt,
+        config: {
+            responseMimeType: "application/json",
+            responseSchema: zodToJsonSchema(interviewReportSchema),
+        }
+    })
     
+    console.log(response.text)
+    
+
+
 }
+
+module.exports = {generateInterviewReport}
