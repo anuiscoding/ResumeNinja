@@ -6,7 +6,7 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
 
-//
+//Here is the schema for the interview report that we want to generate. It includes the match score, technical questions, behavioral questions, skill gaps, and a preparation plan for the candidate.
 const interviewReportSchema = z.object({
     matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
     technicalQuestions: z.array(z.object({
@@ -42,6 +42,7 @@ async function generateInterviewReport({resume, selfDescription, jobDescription}
                         
     // const schema = zodToJsonSchema(interviewReportSchema);
     // console.dir(schema, { depth: null });
+    
 
     const response = await ai.models.generateContent({
         model: "gemini-3-flash-preview",
@@ -52,10 +53,12 @@ async function generateInterviewReport({resume, selfDescription, jobDescription}
         }
     })
     
-    console.log(response.text)
+    //console.log(JSON.parse(response.text))
+    // console.log(response.text)
+    return JSON.parse(response.text)
     
 
 
 }
 
-module.exports = {generateInterviewReport}
+module.exports = generateInterviewReport
